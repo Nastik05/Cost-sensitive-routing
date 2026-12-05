@@ -1,0 +1,229 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{17324D}
+\definecolor{accent}{HTML}{277D77}
+\definecolor{warm}{HTML}{B65A38}
+\definecolor{muted}{HTML}{66778A}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\insertframenumber\,/\,8\hspace{.5cm}\vspace{.2cm}}
+\setbeamerfont{frametitle}{size=\fontsize{14}{17}\selectfont,series=\bfseries}
+\setbeamersize{text margin left=.6cm,text margin right=.6cm}
+\hypersetup{pdftitle={Выбор политики маршрутизации в двухмодельных каскадах: доклад на 5 минут},pdfauthor={Anastasia Shlopak}}
+\tikzset{box/.style={draw=accent!60,rounded corners,fill=accent!5,align=center,minimum height=.85cm,text width=3.1cm,font=\fontsize{10}{12}\selectfont},
+ arr/.style={-{Stealth},thick,draw=ink}}
+\newcommand{\takeaway}[1]{\par\vspace{.16cm}{\fontsize{11}{14}\selectfont\color{accent}\bfseries #1}\par}
+\newcommand{\captionnote}[1]{\par\vspace{.10cm}{\fontsize{8}{10}\selectfont\color{muted}#1}\par}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\begin{document}
+
+% 1. Task: 0:00–0:25.
+{
+\setbeamerfont{frametitle}{size=\fontsize{11.5}{14}\selectfont,series=\bfseries}
+\begin{frame}[t]{Выбор политики маршрутизации в двухмодельных каскадах:\\
+влияние данных, структуры ошибок и вычислительного бюджета}
+\vspace{.05cm}
+{\fontsize{11}{14}\selectfont Anastasia Shlopak\hfill Руководитель: Archil Maysuradze, PhD}\par
+\vspace{.10cm}\centering
+\begin{tikzpicture}[node distance=.55cm]
+\node[box] (a) {Первая модель\\отвечает всегда};
+\node[box,right=of a] (b) {Роутер\\выбирает запросы};
+\node[box,right=of b] (c) {Вторая модель\\заменяет ответ};
+\draw[arr] (a)--(b);
+\draw[arr] (b)--node[above=20pt,font=\fontsize{8}{10}\selectfont]{по квоте}(c);
+\node[box,below=.55cm of a,text width=4.3cm,xshift=.6cm] {Спасение:\\ошибка исправлена};
+\node[box,draw=warm!60,fill=warm!5,below=.55cm of c,text width=4.3cm,xshift=-.6cm] {Вред:\\правильный ответ испорчен};
+\end{tikzpicture}
+\vspace{.20cm}
+\takeaway{Цель — выбрать обучение роутера с учётом данных и ошибок экспертов.}
+\end{frame}
+}
+
+% 2. Utility and quota: 0:25–1:05.
+\begin{frame}{Ожидаемая выгода: спасения за вычетом вреда}
+{\fontsize{10}{13}\selectfont
+$W,S\in\{0,1\}$ — правильность первого и второго ответов;
+$D=S-W$.\par}
+\vspace{.22cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.36\textwidth}
+\centering
+{\small\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{cl}
+\toprule
+$D$ & Исход замены \\
+\midrule
+\textcolor{accent}{$+1$} & Спасение \\
+\textcolor{warm}{$-1$} & Вред \\
+$0$ & Правильность та же \\
+\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{.61\textwidth}
+\centering
+{\small
+\begin{equation*}
+\begin{aligned}
+g(z)&=\E[D\mid z]\\
+&=\Prob(D=1\mid z)-\Prob(D=-1\mid z).
+\end{aligned}
+\end{equation*}}
+\captionnote{$z$ — запрос и признаки первого ответа.\\Ответ второго эксперта при решении неизвестен.}
+\end{column}
+\end{columns}
+\vspace{.2cm}
+\begin{equation*}
+\max_{r_i\in\{0,1\}}\sum_{i=1}^{N}r_i g(z_i),
+\qquad \sum_{i=1}^{N}r_i=k=\lfloor bN\rfloor.
+\end{equation*}
+\takeaway{При равной квоте выбираем top-$k$ по ожидаемой выгоде.}
+\captionnote{$r_i=1$ — второй вызов; $N$ — размер пакета; $b$ — доля вызовов.\\
+На практике вместо неизвестной $g$ ранжируем по обученной оценке $\widehat g$.}
+\end{frame}
+
+% 3. Estimators: 1:05–1:35.
+\begin{frame}{Восемь методов: разные способы обучения оценки}
+\centering
+{\fontsize{9.5}{11.5}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lp{9.8cm}}
+\toprule
+Метод & Обучающая цель / представление \\
+\midrule
+Direct & Прямая регрессия прироста $D$ \\
+Marginal & Две оценки правильности экспертов \\
+Events & Спасение и вред отдельными головами \\
+Ternary & Три значения прироста: $-1,0,+1$ \\
+Joint & Четыре совместных исхода $(W,S)$ \\
+Hurdle & Вероятность расхождения и его направление \\
+Soft-gain & Мягкая метка $(D+1)/2$ \\
+Weak-error & Вероятность ошибки первой модели \\
+\bottomrule
+\end{tabular}\par}
+\vspace{.12cm}
+{\fontsize{9.5}{12}\selectfont
+\begin{equation*}
+\begin{aligned}
+\text{Direct: }\quad &\min_{\theta}\frac1n\sum_i\bigl(D_i-f_{\theta}(z_i)\bigr)^2+
+\lambda\|\theta_{\rm coef}\|^2,\\[2pt]
+\text{Ternary: }\quad &\min_{\Theta}-\frac1n\sum_i\log p_{\Theta}(D_i\mid z_i)+
+\frac{\lambda}{2}\|\Theta_{\rm coef}\|_F^2.
+\end{aligned}
+\end{equation*}}
+\takeaway{Confidence и случайное ранжирование — необучаемые baselines.}
+\end{frame}
+
+% 4. Factorial experiment and the original profile plot: 1:35–2:05.
+\begin{frame}{Меняем состав обучения при фиксированных экспертах}
+{\fontsize{9}{12}\selectfont
+BANKING77 · 21 пара · TF--IDF, BERT, MiniLM · 20 повторений\par
+Fit: 200 / 500 / 1\,000 · квоты: 10 / 20 / 40\%\par}
+\vspace{.15cm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.31\textwidth}
+\centering
+{\fontsize{7.5}{9.5}\selectfont\setlength{\tabcolsep}{1.1pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccc}
+\toprule
+Состав & Rescue & Neutral & Harm \\
+\midrule
+Natural & 1 & 1 & 1 \\
+Rescue2 & 2 & 1 & 1 \\
+Rescue8 & 8 & 1 & 1 \\
+Harm2 & 1 & 1 & 2 \\
+Harm8 & 1 & 1 & 8 \\
+Discordant8 & 8 & 1 & 8 \\
+Neutral8 & 1 & 8 & 1 \\
+\bottomrule
+\end{tabular}\par}
+\end{column}
+\begin{column}{.67\textwidth}
+\includegraphics[width=\linewidth]{assets/imbalance_natural_profiles.pdf}
+\end{column}
+\end{columns}
+\vspace{.10cm}
+\takeaway{Проверяем, меняется ли разрыв качества методов при смене состава.}
+\captionnote{Дисбаланс парных исходов, а не 77 классов намерений.}
+\end{frame}
+
+% 5. Selection target and IPW: 2:05–2:55.
+\begin{frame}{Отбор меняет цель; IPW восстанавливает риск пула}
+{\fontsize{10}{13}\selectfont
+$p_+(z)$ — вероятность спасения, $p_-(z)$ — вероятность вреда.\\
+При усилении только вредных исходов множителем $a$:\par}
+\begin{equation*}
+\boxed{g_a(z)=\frac{p_+(z)-a\,p_-(z)}{1+(a-1)p_-(z)}}
+\end{equation*}
+\captionnote{При $a=1$ получаем $g=p_+-p_-$. При $a>1$ может измениться порядок запросов.}
+\vspace{.16cm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.35\textwidth}
+\centering
+{\small Вероятность извлечения $\rho_i$}\par
+\begin{equation*}
+u_i=\frac{1}{N_0\rho_i}
+\end{equation*}
+\captionnote{$N_0$ — размер исходного пула.}
+\end{column}
+\begin{column}{.62\textwidth}
+\begin{equation*}
+\E_{I\sim\rho}[u_I\ell_I]
+=\sum_i\rho_i\frac{\ell_i}{N_0\rho_i}
+=\frac1{N_0}\sum_i\ell_i.
+\end{equation*}
+\captionnote{$\ell_i$ — потеря на фиксированном примере.\\Ожидаемая взвешенная потеря равна риску исходного пула.}
+\end{column}
+\end{columns}
+\takeaway{Raw и IPW обучаются на одних примерах: различаются веса потери.}
+\end{frame}
+
+% 6. The original complete result table: 2:55–3:35.
+\begin{frame}{Harm-rich снижает относительное качество gain-методов}
+\centering
+{\fontsize{9.5}{12}\selectfont TF--IDF $\to$ frozen MiniLM · fit 1\,000 · квота 20\% · 20 seeds\par}
+\vspace{.12cm}
+{\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{6pt}
+\input{assets/key_result_table}\par}
+\vspace{.12cm}
+\takeaway{Direct: 91,44\% $\to$ 86,56\%; Weak-error: 91,26\% $\to$ 91,25\%.}
+\captionnote{Ternary — максимум natural-среднего: 91,46\%. Это описательный порядок средних.\\
+$\Delta$ — изменение разности против Weak-error; интервалы одновременные.}
+\end{frame}
+
+% 7. Difference of differences and the correction control: 3:35–4:10.
+\begin{frame}{Сравнительная деградация Direct: 4,87 п.п.}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.54\textwidth}
+\includegraphics[width=\linewidth]{assets/composition_bank.pdf}
+\end{column}
+\begin{column}{.44\textwidth}
+{\fontsize{9}{12}\selectfont $A_{s,m}$ — accuracy метода $m$\\при составе $s$; $w$ — Weak-error.\par}
+{\small
+\begin{equation*}
+\begin{aligned}
+\Delta_m={}&(A_{\rm harm8,m}-A_{\rm harm8,w})\\
+&-(A_{\rm natural,m}-A_{\rm natural,w}).
+\end{aligned}
+\end{equation*}}
+{\centering\small\bfseries $\Delta_{\rm Direct}=-4{,}87$ п.п.\par}
+\captionnote{95\% интервал: $[-7{,}34;-2{,}40]$.\\Семья: 5\,691 контраст;\\2\,000 bootstrap-повторов.}
+\end{column}
+\end{columns}
+\vspace{.2cm}
+\takeaway{После IPW средние возвращаются близко к natural.}
+\captionnote{График показывает средние; интервалы относятся к указанному контрасту.\\
+Всего: 28 взаимодействий gain--Weak-error на четырёх зависимых парах.}
+\end{frame}
+
+% 8. Retain the user's approved, condensed conclusion wording verbatim.
+\input{assets/author_conclusions}
+\end{document}

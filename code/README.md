@@ -22,7 +22,7 @@ python3 -m venv .venv
 .venv/bin/python code/build_documents.py
 ```
 
-Нужны LuaLaTeX, BibTeX, fontspec/polyglossia/beamer и шрифты Liberation Serif, DejaVu Sans. Pandoc включён в зависимость `pypandoc_binary`. Готовые PDF уже включены. Сборка создаёт текущие `paper/main.pdf` и `slides/main.pdf`, добавленные Markdown-разделы метода и заключения и дополнение к экспериментам. Прежняя однослайдовая презентация сохранена как `slides/one_slide.pdf` и не пересобирается автоматически.
+Нужны LuaLaTeX, BibTeX, fontspec/polyglossia/beamer и шрифты Liberation Serif, DejaVu Sans. Pandoc включён в зависимость `pypandoc_binary`. Готовые PDF уже включены. Сборка создаёт текущие `paper/main.pdf` и `slides/final_slides.pdf`, добавленные Markdown-разделы метода и заключения и дополнение к экспериментам. Предыдущие презентации `slides/main.pdf` и `slides/one_slide.pdf` сохранены и не пересобираются автоматически.
 
 Исходники прежних разделов находятся в `paper/paper_sections/`: `abstract.tex`, `introduction.tex`, `related_works.tex`, `problem_statement.tex` и `experiments.tex`. Они сохранены дословно; обзор идёт сразу после введения. Новые разделы находятся в `paper/additions/`. Markdown предназначен для чтения на GitHub. Сборка не переписывает прежние аннотацию, введение, обзор и постановку; старый текст экспериментов остаётся неизменным префиксом перед новым блоком. `--refresh-markdown` обновляет только добавленные представления. Исторический сборщик сохранён в `code/archive/` для справки.
 

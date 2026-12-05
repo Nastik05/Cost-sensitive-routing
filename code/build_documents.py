@@ -33,17 +33,17 @@ def main():
         step(article, paper)
         from render_additions import main as render
         render()
-        directories.append(paper)
+        directories.append((paper, 'main'))
     if args.target in ['all', 'slides']:
         for _ in range(2):
-            step(['lualatex', *flags, 'main.tex'], ROOT / 'slides')
-        directories.append(ROOT / 'slides')
-    for directory in directories:
-        log = (directory / 'main.log').read_text()
+            step(['lualatex', *flags, 'final_slides.tex'], ROOT / 'slides')
+        directories.append((ROOT / 'slides', 'final_slides'))
+    for directory, stem in directories:
+        log = (directory / (stem + '.log')).read_text()
         issues = re.findall(r'[^\n]*(?:Overfull|undefined|multiply defined|Missing character|Rerun to get)[^\n]*', log)
         if issues:
             raise RuntimeError('\n'.join(issues))
-    print('Built current documents; slides/one_slide.pdf and old prose preserved.')
+    print('Built paper/main.pdf and requested final slides; previous slide PDFs and old prose preserved.')
 
 
 if __name__ == "__main__":

@@ -1,0 +1,30 @@
+% Author-requested wording, condensed for the slide; see README.md.
+\begin{frame}{Основные результаты работы}
+{\normalfont\fontsize{9}{12}\selectfont
+Полный факторный анализ экспериментов, включая смену классификаторов:\\
+установлены и теоретически доказаны три ключевых условия.\par}
+\vspace{.20cm}
+\begin{tikzpicture}
+\node[rounded corners,fill=accent!6,draw=accent!25,minimum width=14.6cm,minimum height=1.6cm] at (0,0) {};
+\node[circle,fill=accent,text=white,font=\bfseries,minimum size=.58cm] at (-6.73,0) {1};
+\node[anchor=west,font=\fontsize{10.5}{12}\selectfont\bfseries] at (-6.15,.47) {Уникальные ошибки второй модели};
+\node[anchor=west,text width=12.7cm,align=left,font=\normalfont\fontsize{9}{11.5}\selectfont] at (-6.15,-.23) {
+Если ошибки второй модели не коррелируют с первой, выгоднее\\
+напрямую предсказывать прирост — использовать Gain-методы.};
+
+\node[rounded corners,fill=warm!6,draw=warm!30,minimum width=14.6cm,minimum height=1.6cm] at (0,-1.8) {};
+\node[circle,fill=warm,text=white,font=\bfseries,minimum size=.58cm] at (-6.73,-1.8) {2};
+\node[anchor=west,font=\fontsize{10.5}{12}\selectfont\bfseries] at (-6.15,-1.33) {Сдвиг распределения данных (Data shift)};
+\node[anchor=west,text width=12.7cm,align=left,font=\normalfont\fontsize{9}{11.5}\selectfont] at (-6.15,-2.03) {
+Gain-политики становятся неуверенными при дисбалансе обучения,\\
+особенно при обогащении выборки вредными заменами.};
+
+\node[rounded corners,fill=accent!6,draw=accent!25,minimum width=14.6cm,minimum height=1.95cm] at (0,-3.78) {};
+\node[circle,fill=accent,text=white,font=\bfseries,minimum size=.58cm] at (-6.73,-3.78) {3};
+\node[anchor=west,font=\fontsize{10.5}{12}\selectfont\bfseries] at (-6.15,-3.16) {Разрыв в силе моделей (Quality gap)};
+\node[anchor=west,text width=12.7cm,align=left,font=\normalfont\fontsize{9}{11.5}\selectfont] at (-6.15,-4.00) {
+Вторая модель значительно сильнее → более агрессивный роутер.\\
+Сопоставимое качество, разная архитектура → решающую роль\\
+играет точная калибровка вероятностей.};
+\end{tikzpicture}
+\end{frame}
